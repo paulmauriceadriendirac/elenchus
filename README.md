@@ -26,6 +26,7 @@ part a type checker cannot vet: read them before trusting a statement.
 | `Bifactor.lean` | Exact sign rule for between-group partial correlations in bifactor models; higher-order g models have only positive bridges | New as far as found |
 | `NegativeBridges.lean` | Correlated factors: bridge signs ignore the bridged clusters' own measurement; exact three-factor rule `φ₀₁ < φ₀₂φ₁₂H₂` for negative bridges | New as far as found |
 | `Clustering.lean` | One-factor networks: Onnela clustering ranks items by communality; Zhang clustering ranks them in reverse | New as far as found |
+| `NetworkLoadings.lean` | Network loadings (EGAnet's default) average below `1/√n` in any community with nonnegative edges; exact value for parallel items | Inequality elementary; consequences new as far as found |
 
 ### 1. Conway's Soldiers (`ConwaySoldiers.lean`)
 
@@ -198,6 +199,30 @@ So, read as redundancy, Zhang's coefficient makes the best indicator of the fact
 *least* redundant. In random one-factor models (`scripts/check_clustering.py`, loadings
 uniform on .3–.9), the median Spearman correlation between loadings and Zhang clustering was
 −.91, and it was negative in every model.
+
+### 9. Network loadings are bounded by `1/√n` (`NetworkLoadings.lean`)
+
+Christensen and Golino's network loadings (the "BRM" loadings, `EGAnet::net.loads`' default)
+take an item's within-community strength and divide it by the square root of the community's
+total. They proposed .15, .25 and .35 as small, moderate and large, matched to factor loadings of
+.40, .55 and .70.
+
+* `sum_pc_lt` — in **any** Gaussian graphical model, the partial correlations inside any set
+  `C` of nodes sum (over ordered pairs) to less than `|C|`. The proof is one line from positive
+  definiteness: evaluate the precision matrix on the vector `1/√Kᵢᵢ` supported on `C`.
+* `mean_brm_lt` — hence, in any community of `n` items whose internal edges are nonnegative, the
+  **mean network loading is below `1/√n`**, whatever the data-generating model. This also holds
+  for any larger denominator, such as EGAnet's, which adds cross-community strength.
+  `mean_brm_lt_thresholds`: with at least 9, 17 or 45 items, the mean is below .35, .25 or .15.
+* `SSModel.mean_brm_lt` — this applies to every cluster of every simple-structure factor model,
+  since within-cluster edges are positive there.
+* `brm_parallel`, `brm_parallel_lt` — one factor, `p` parallel items with `t = λ²/θ`: every
+  network loading equals `√((p − 1)/p · t/(1 + (p − 1)t))`, which is below `1/√p` for every
+  loading. With 10 items, factor loadings of .4 and .9 give network loadings of .25 and .31.
+
+So the cut-offs cannot be read as fixed effect sizes. Whether a community's items reach
+"large" depends mostly on how many items it has. With nine or more items, they cannot all
+be large, however strong the factor.
 
 ### Caveats
 
