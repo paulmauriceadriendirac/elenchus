@@ -1,5 +1,5 @@
 name = "lean_theorems"
-defaultTargets = ["ConwaySoldiers", "NetworkCentrality", "FactorNetworks", "EGAModularity", "EGAMultiFactor", "Bifactor"]
+defaultTargets = ["ConwaySoldiers", "NetworkCentrality", "FactorNetworks", "EGAModularity", "EGAMultiFactor", "Bifactor", "ConwayStripMin"]
 
 [[require]]
 name = "mathlib"
@@ -23,3 +23,6 @@ name = "EGAMultiFactor"
 
 [[lean_lib]]
 name = "Bifactor"
+
+[[lean_lib]]
+name = "ConwayStripMin"

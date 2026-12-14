@@ -17,6 +17,7 @@ part a type checker cannot vet: read them before trusting a statement.
 | File | Main theorems | Status |
 |---|---|---|
 | `ConwaySoldiers.lean` | Conway's Soldiers on the plane, and on boards of finite width | Part 1 known; Part 2 new as far as found |
+| `ConwayStripMin.lean` | On the 3-wide board, the smallest army reaching row 3 has exactly 10 soldiers | New as far as found |
 | `NetworkCentrality.lean` | Exact centrality in the partial-correlation network of a one-factor model | Product form known; centrality results new as far as found |
 | `FactorNetworks.lean` | Correlated-factor (simple-structure) models: block-product networks, centrality, bridge strength, betweenness | New as far as found |
 | `EGAModularity.lean` | Exact population boundary for modularity-based EGA with two correlated factors | Modularity half standard; factor-model link new as far as found |
@@ -36,6 +37,13 @@ part a type checker cannot vet: read them before trusting a statement.
   were found by computer search and are checked move by move inside Lean.
 * `four_columns` — an army starting in columns 0–3 never reaches row 4, even on the
   unbounded board.
+* `min_army_width3_row3` (`ConwayStripMin.lean`) — on the 3-wide board the smallest army that
+  reaches row 3 has exactly **10** soldiers (8 on the unbounded board). Two facts combine:
+  `middle_dead_end` (nothing can jump sideways *into* the middle column, so a weight living on
+  that column alone never increases: the middle column never gets past row 1) and `nine_fail`
+  (any 9 cells weigh `ω³ + 2ω⁴ + 3ω⁵ + 3ω⁶ = 9 − 13ω < 1` against an edge target on row 3;
+  the 10-soldier army weighs exactly 1, so every one of its moves must head straight for the
+  target).
 
 ### 2. One-factor networks (`NetworkCentrality.lean`)
 
