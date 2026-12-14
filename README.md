@@ -21,6 +21,7 @@ part a type checker cannot vet: read them before trusting a statement.
 | `FactorNetworks.lean` | Correlated-factor (simple-structure) models: block-product networks, centrality, bridge strength, betweenness | New as far as found |
 | `EGAModularity.lean` | Exact population boundary for modularity-based EGA with two correlated factors | Modularity half standard; factor-model link new as far as found |
 | `EGAMultiFactor.lean` | The same boundary for `K` equicorrelated factors | New as far as found |
+| `Bifactor.lean` | Exact sign rule for between-group partial correlations in bifactor models; higher-order g models have only positive bridges | New as far as found |
 
 ### 1. Conway's Soldiers (`ConwaySoldiers.lean`)
 
@@ -92,6 +93,28 @@ Critical factor correlations above which recovery fails, even with infinite data
 These are statements about the modularity objective. Walktrap and Louvain only search it
 heuristically; the failure direction applies to any method that compares candidate
 partitions by modularity, since the single-community partition is always available.
+
+### 6. Negative bridges in bifactor networks (`Bifactor.lean`)
+
+Bifactor model `Xᵢ = gᵢG + hᵢS_{blk i} + εᵢ` (all factors uncorrelated). For group `b` let
+`Δ_b = 1 + Σ_{k∈b} hₖ²/θₖ`, `U_b = Σ_{k∈b} gₖhₖ/θₖ`, `r_b = U_b/Δ_b`, and set
+`vᵢ = gᵢ − hᵢ r_{blk i}`.
+
+* `Sigma_inv` — exact closed-form precision matrix; `S_ge_one` — the general factor's Schur
+  complement is at least 1 (Cauchy–Schwarz).
+* `pcor_between`, `pcor_sign` — for items in different groups, the partial correlation is a
+  positive multiple of `vᵢvⱼ`; its sign is exactly `sign(vᵢ)·sign(vⱼ)`.
+* `pcor_neg_of` — an item whose ratio `gᵢ/hᵢ` falls below its group's `r_b` has a **negative**
+  partial correlation with every item in another group with `vⱼ > 0`, although every loading
+  and every correlation is positive. `example_negative_edge`: a concrete 3-item instance.
+* `higherOrder_bridges_pos` — a higher-order g model (in its Schmid–Leiman bifactor form,
+  where `g/h` is constant within each group) has **only positive** between-group partial
+  correlations.
+
+So negative edges between groups, which WAIS network studies do report, are impossible under a
+higher-order g model but routine under a bifactor model: in random bifactor models with
+uniform positive loadings (`scripts/check_bifactor.py`), 86% had at least one negative bridge.
+This gives an exact network-level signature separating the two models.
 
 ### Caveats
 
