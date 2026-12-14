@@ -24,6 +24,7 @@ part a type checker cannot vet: read them before trusting a statement.
 | `EGAMultiFactor.lean` | The same boundary for `K` equicorrelated factors | New as far as found |
 | `Bifactor.lean` | Exact sign rule for between-group partial correlations in bifactor models; higher-order g models have only positive bridges | New as far as found |
 | `NegativeBridges.lean` | Correlated factors: bridge signs ignore the bridged clusters' own measurement; exact three-factor rule `φ₀₁ < φ₀₂φ₁₂H₂` for negative bridges | New as far as found |
+| `Clustering.lean` | One-factor networks: Onnela clustering ranks items by communality; Zhang clustering ranks them in reverse | New as far as found |
 
 ### 1. Conway's Soldiers (`ConwaySoldiers.lean`)
 
@@ -153,6 +154,27 @@ model with positive loadings (Holland and Rosenbaum 1986, as cited in Epskamp an
 tutorial on regularized partial correlation networks). That holds for one factor. With several
 positively correlated factors, a negative edge between two clusters is exactly the signature of
 the condition above, and it says nothing about the items in those two clusters.
+
+### 8. Clustering coefficients in one-factor networks (`Clustering.lean`)
+
+Clustering coefficients are read as a node's "redundancy" in psychological networks (Costantini
+and Perugini 2014; Costantini et al. 2015). qgraph offers two weighted versions. On one-factor
+networks they disagree completely.
+
+* `onnela_lt_iff_h2` — with at least 4 items, Onnela's coefficient ranks items exactly by
+  communality. `onnela_eq_three`: with 3 items, all items get the same value.
+* `zhang_lt_iff'` — exact criterion for Zhang's coefficient: `zhangᵢ < zhangⱼ` iff
+  `(uᵢ − uⱼ) · bracket > 0`, where the bracket depends on the other items' `u` through
+  `∑u`, `∑u²` and `∑u⁴`.
+* `zhang_top_two` — the item with the highest communality always has strictly **lower** Zhang
+  clustering than the item with the second highest.
+* `zhang_reverses_all` — if all node factors `uₖ` lie within a factor `√2` of each other,
+  Zhang's coefficient ranks items in **exactly the reverse** order of their communalities.
+
+So, read as redundancy, Zhang's coefficient makes the best indicator of the factor look the
+*least* redundant. In random one-factor models (`scripts/check_clustering.py`, loadings
+uniform on .3–.9), the median Spearman correlation between loadings and Zhang clustering was
+−.91, and it was negative in every model.
 
 ### Caveats
 
