@@ -1,0 +1,5 @@
+.lake
+.lake/
+*.olean
+__pycache__/
+scripts/strip
