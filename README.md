@@ -75,9 +75,24 @@ part a type checker cannot vet: read them before trusting a statement.
 
   For widths 9 and up the answer is also 20: the width-7 play fits, and 20 is the known minimum
   on the unbounded board (Berlekamp, Conway and Guy; Bell, Hirschberg and Guerrero-Garcia,
-  *INTEGERS* 7, 2007). That lower bound is not formalized here: on wide boards the 19 best cells
-  weigh exactly 1 and no separable pagoda function does better. The minimum-army literature found
-  covers the unbounded board and other lattices, not strips.
+  *INTEGERS* 7, 2007). The minimum-army literature found covers the unbounded board and other
+  lattices, not strips.
+
+  **That lower bound is not formalized here, and the method used everywhere else in this file
+  cannot formalize it.** A 19-soldier army that reaches row 4 has Conway weight exactly 1
+  throughout, so each of its jumps is strictly toward the target (equality in
+  `ω^{k+2} + ω^{k+1} = ω^k` holds only there), and the army is one of 84 configurations: the 16
+  cells of the half-plane within distance 7 of the target, plus 3 of the 9 at distance 8. Ruling
+  those out by a pagoda function — a nonnegative weight that no jump increases — is a linear
+  program, and `scripts/conway_level4/pagoda_lp_tight.py` solves it: **the optimum is exactly 1**,
+  so no pagoda function separates even one of the 84, let alone all of them. The optimum stays 1
+  when nonnegativity is dropped and when only distance-reducing jumps are constrained, which are
+  the two weakest conditions under which the argument could work at all. So 20 needs an exhaustive
+  argument, as in the published proof's integer program.
+  `scripts/conway_level4/toward_search.py` runs that search directly: enumerating every
+  distance-reducing play from all 84 armies (about 210,000 positions) reaches the target **0**
+  times. That is an independent confirmation of the published bound, but it is a Python
+  computation, not a Lean proof, and the repository does not use `native_decide`.
 
 ### 2. One-factor networks (`NetworkCentrality.lean`)
 
