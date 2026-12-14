@@ -377,6 +377,58 @@ lemma pstrength_eq (i : ι) : F.pstrength i = strength F.u i := by
   refine sum_congr rfl fun j hj => ?_
   rw [F.pcor_eq (Ne.symm (ne_of_mem_erase hj)), abs_of_pos (mul_pos (F.u_pos i) (F.u_pos j))]
 
+/-- **Theorem (strength bound).** In a one-factor network with `p ≥ 2` items, every node's
+strength is less than `√(p - 1)`, whatever the loadings. (Numerically the bound is sharp: it is
+approached when one item's signal dominates and the others grow together.) -/
+theorem strength_lt_sqrt (i : ι) (hp : 2 ≤ Fintype.card ι) :
+    F.pstrength i < Real.sqrt (Fintype.card ι - 1) := by
+  rw [F.pstrength_eq]
+  unfold strength
+  set E := univ.erase i with hEdef
+  have hp' : (2 : ℝ) ≤ Fintype.card ι := by exact_mod_cast hp
+  have hE : (E.card : ℝ) = Fintype.card ι - 1 := by
+    rw [hEdef, Finset.card_erase_of_mem (mem_univ i), card_univ, Nat.cast_sub (by omega)]
+    simp
+  have hu := F.u_pos
+  have hti := F.t_pos i
+  have hgap := F.gap_pos i
+  have hSi : ∑ j ∈ E, F.t j = F.S - F.t i := by
+    unfold S; exact Finset.sum_erase_eq_sub (mem_univ i)
+  have hsq : ∑ j ∈ E, F.u j ^ 2 ≤ (F.S - F.t i) / (1 + F.t i) := by
+    rw [← hSi, sum_div]
+    refine sum_le_sum fun j hj => ?_
+    have hij : j ≠ i := ne_of_mem_erase hj
+    have hpair : F.t i + F.t j ≤ F.S := by
+      unfold S
+      rw [← Finset.sum_pair (Ne.symm hij)]
+      exact Finset.sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun k _ _ => (F.t_pos k).le)
+    have htj := F.t_pos j
+    unfold u
+    rw [Real.sq_sqrt (div_nonneg htj.le (F.gap_pos j).le)]
+    exact div_le_div_of_nonneg_left htj.le (by linarith) (by linarith)
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq E (fun _ => (1 : ℝ)) F.u
+  simp only [one_mul, one_pow, sum_const, nsmul_eq_mul, mul_one] at hcs
+  rw [hE] at hcs
+  have hui : F.u i ^ 2 = F.t i / (1 + F.S - F.t i) := by
+    unfold u; rw [Real.sq_sqrt (div_nonneg hti.le hgap.le)]
+  rw [← mul_sum]
+  have hpos : 0 ≤ F.u i * ∑ j ∈ E, F.u j := mul_nonneg (hu i).le (sum_nonneg fun j _ => (hu j).le)
+  rw [Real.lt_sqrt hpos]
+  have hp1 : (0 : ℝ) < Fintype.card ι - 1 := by linarith
+  have hfrac : F.t i / (1 + F.S - F.t i) * ((F.S - F.t i) / (1 + F.t i)) < 1 := by
+    have hSt : 0 ≤ F.S - F.t i := by linarith [F.t_le_S i]
+    rw [div_mul_div_comm, div_lt_one (by positivity)]
+    nlinarith
+  calc (F.u i * ∑ j ∈ E, F.u j) ^ 2 = F.u i ^ 2 * (∑ j ∈ E, F.u j) ^ 2 := by ring
+    _ ≤ F.u i ^ 2 * ((Fintype.card ι - 1) * ∑ j ∈ E, F.u j ^ 2) :=
+        mul_le_mul_of_nonneg_left hcs (sq_nonneg _)
+    _ ≤ F.u i ^ 2 * ((Fintype.card ι - 1) * ((F.S - F.t i) / (1 + F.t i))) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsq hp1.le) (sq_nonneg _)
+    _ = (Fintype.card ι - 1) * (F.t i / (1 + F.S - F.t i) * ((F.S - F.t i) / (1 + F.t i))) := by
+        rw [hui]; ring
+    _ < (Fintype.card ι - 1) * 1 := mul_lt_mul_of_pos_left hfrac hp1
+    _ = Fintype.card ι - 1 := mul_one _
+
 /-- **Theorem (strength).** With at least three items, strength ranks items exactly by
 communality. -/
 theorem strength_lt {i j : ι} (hij : i ≠ j) (h3 : ∃ m, m ≠ i ∧ m ≠ j) :
@@ -420,6 +472,7 @@ end Model
 end OneFactorNetwork
 
 #print axioms OneFactorNetwork.Model.pcor_eq
+#print axioms OneFactorNetwork.Model.strength_lt_sqrt
 #print axioms OneFactorNetwork.Model.strength_lt
 #print axioms OneFactorNetwork.Model.farness_lt
 #print axioms OneFactorNetwork.Model.betweenness_zero

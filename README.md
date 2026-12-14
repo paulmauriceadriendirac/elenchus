@@ -47,6 +47,8 @@ Model `X = λF + ε`, loadings `λᵢ > 0`; network = population partial correla
 * `strength_lt` — with at least 3 items, strength ranks items exactly by communality.
 * `dist_is_shortest`, `farness_lt` — every shortest path is either direct or goes through the
   top-loading item; closeness ranks items exactly by communality.
+* `strength_lt_sqrt` — with `p ≥ 2` items, every node's strength is below `√(p − 1)`, whatever
+  the loadings (numerically sharp, never attained).
 * `betweenness_zero` — every item except a top-loading one has betweenness 0.
   `via_top_le_iff`: the top item is on a shortest `x–y` path iff `uₓ + u_y ≤ u_top`.
 
