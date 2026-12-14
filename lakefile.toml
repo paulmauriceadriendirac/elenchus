@@ -1,5 +1,5 @@
 name = "lean_theorems"
-defaultTargets = ["ConwaySoldiers", "NetworkCentrality", "FactorNetworks", "EGAModularity", "EGAMultiFactor", "Bifactor", "ConwayStripMin", "NegativeBridges", "Clustering"]
+defaultTargets = ["ConwaySoldiers", "NetworkCentrality", "FactorNetworks", "EGAModularity", "EGAMultiFactor", "Bifactor", "ConwayStripMin", "NegativeBridges", "Clustering", "ConwayMinArmies"]
 
 [[require]]
 name = "mathlib"
@@ -32,3 +32,6 @@ name = "NegativeBridges"
 
 [[lean_lib]]
 name = "Clustering"
+
+[[lean_lib]]
+name = "ConwayMinArmies"
