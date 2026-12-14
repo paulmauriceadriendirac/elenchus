@@ -17,7 +17,7 @@ part a type checker cannot vet: read them before trusting a statement.
 | File | Main theorems | Status |
 |---|---|---|
 | `ConwaySoldiers.lean` | Conway's Soldiers on the plane, and on boards of finite width | Part 1 known; Part 2 new as far as found |
-| `ConwayStripMin.lean` | On the 3-wide board, the smallest army reaching row 3 has exactly 10 soldiers | New as far as found |
+| `ConwayStripMin.lean` | On the 3- and 4-wide boards, the smallest army reaching row 3 has exactly 10 soldiers | New as far as found |
 | `NetworkCentrality.lean` | Exact centrality in the partial-correlation network of a one-factor model | Product form known; centrality results new as far as found |
 | `FactorNetworks.lean` | Correlated-factor (simple-structure) models: block-product networks, centrality, bridge strength, betweenness | New as far as found |
 | `EGAModularity.lean` | Exact population boundary for modularity-based EGA with two correlated factors | Modularity half standard; factor-model link new as far as found |
@@ -46,6 +46,12 @@ part a type checker cannot vet: read them before trusting a statement.
   (any 9 cells weigh `ω³ + 2ω⁴ + 3ω⁵ + 3ω⁶ = 9 − 13ω < 1` against an edge target on row 3;
   the 10-soldier army weighs exactly 1, so every one of its moves must head straight for the
   target).
+* `min_army_width4_row3` — on the 4-wide board the minimum is **still 10**, although Conway's
+  weight allows 8 there (`conway_weight_allows_eight`: the 8 cells nearest the target `(1, 3)`
+  weigh more than 1). The proof uses a different pagoda function, `g(x) · ω^{|y − 3|}` with
+  column weights `g = (0, 1, ½, ½)` for an inner target. Because sideways jumps only meet the
+  column weights, this is a valid pagoda function exactly when four inequalities like
+  `g₁ ≤ g₂ + g₃` hold (`Pagoda4`). Any 9 cells then weigh at most `1 − ω⁵/2`.
 
 ### 2. One-factor networks (`NetworkCentrality.lean`)
 
