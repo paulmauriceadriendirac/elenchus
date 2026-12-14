@@ -27,6 +27,7 @@ part a type checker cannot vet: read them before trusting a statement.
 | `NegativeBridges.lean` | Correlated factors: bridge signs ignore the bridged clusters' own measurement; exact three-factor rule `φ₀₁ < φ₀₂φ₁₂H₂` for negative bridges | New as far as found |
 | `Clustering.lean` | One-factor networks: Onnela clustering ranks items by communality; Zhang clustering ranks them in reverse | New as far as found |
 | `NetworkLoadings.lean` | Network loadings (EGAnet's default) average below `1/√n` in any community with nonnegative edges; exact value for parallel items | Inequality elementary; consequences new as far as found |
+| `LocalDependence.lean` | One factor with correlated residuals: exact edge signs; one correlated residual can flip every edge of an item | New as far as found |
 
 ### 1. Conway's Soldiers (`ConwaySoldiers.lean`)
 
@@ -223,6 +224,28 @@ total. They proposed .15, .25 and .35 as small, moderate and large, matched to f
 So the cut-offs cannot be read as fixed effect sizes. Whether a community's items reach
 "large" depends mostly on how many items it has. With nine or more items, they cannot all
 be large, however strong the factor.
+
+### 10. Local dependence flips edges (`LocalDependence.lean`)
+
+One factor with correlated residuals, `Σ = λλᵀ + D` (a CFA model with residual covariances).
+
+* `Model.Sigma_inv` — `Σ⁻¹ = D⁻¹ − xxᵀ/(1 + λᵀx)` with *effective loadings* `x = D⁻¹λ`
+  (Sherman–Morrison, checked entrywise).
+* `Model.pcor_sign` — for items whose residual precision `(D⁻¹)ᵢⱼ` is zero, the edge has the
+  sign of `xᵢxⱼ`.
+* `doublet_edge_neg_iff` — a single residual covariance `ψ` between items `a` and `b`, with
+  residual variances `θ`. For every other item `c`, the edge `a–c` is **negative iff
+  `θ_b λ_a < ψ λ_b`**, i.e. once the residual correlation exceeds `√(θ_b/θ_a) · λ_a/λ_b`.
+  `doublet_all_edges_neg`: then *every* edge from `a` to the rest of the network is negative.
+  `doublet_b_edges_pos`: the edges from `b` stay positive, since both sides cannot flip at once.
+* `example_flip` — standardized loadings .4 and .8 with residual covariance .19 (residual
+  correlation about .35; the threshold is .33): the weaker item's edges to the others are
+  negative.
+
+All loadings and all item correlations are positive here. A single local dependence between a
+weak and a strong indicator, which is common in practice and often left unmodeled, turns the weak
+item's edges negative. The numerical check (`scripts/check_doublet.py`) found no exceptions to the
+sign rule in about 100,000 edges.
 
 ### Caveats
 
