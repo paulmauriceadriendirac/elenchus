@@ -23,6 +23,7 @@ part a type checker cannot vet: read them before trusting a statement.
 | `EGAModularity.lean` | Exact population boundary for modularity-based EGA with two correlated factors | Modularity half standard; factor-model link new as far as found |
 | `EGAMultiFactor.lean` | The same boundary for `K` equicorrelated factors | New as far as found |
 | `Bifactor.lean` | Exact sign rule for between-group partial correlations in bifactor models; higher-order g models have only positive bridges | New as far as found |
+| `NegativeBridges.lean` | Correlated factors: bridge signs ignore the bridged clusters' own measurement; exact three-factor rule `φ₀₁ < φ₀₂φ₁₂H₂` for negative bridges | New as far as found |
 
 ### 1. Conway's Soldiers (`ConwaySoldiers.lean`)
 
@@ -125,6 +126,33 @@ So negative edges between groups, which WAIS network studies do report, are impo
 higher-order g model but routine under a bifactor model: in random bifactor models with
 uniform positive loadings (`scripts/check_bifactor.py`), 86% had at least one negative bridge.
 This gives an exact network-level signature separating the two models.
+
+### 7. Negative bridges between positively correlated factors (`NegativeBridges.lean`)
+
+Same simple-structure model as section 3. Every edge between clusters `b` and `c` has the sign
+of a single number `N(b, c)`.
+
+* `bridge_sign_invariant` — that sign does not depend on how clusters `b` and `c` themselves are
+  measured. Two models with the same factor correlations and the same measurement of the
+  *other* clusters give every `b`–`c` edge the same sign, whatever the number of items, loadings
+  and unique variances in `b` and `c`. (Proof: a resolvent identity, `Ncpl_row`, shows that
+  changing one cluster rescales its row of `N` by a positive factor.)
+* `N01_formula`, `bridge01_sign` — three factors:
+  `N₀₁ · det(ΦD + 1) = φ₀₁(1 + S₂φ₂₂) − S₂φ₀₂φ₁₂` with `det(ΦD + 1) > 0`.
+* `bridge01_neg_iff` — with standardized factors, the edges between clusters 0 and 1 are
+  **negative iff `φ₀₁ < φ₀₂ · φ₁₂ · H₂`**, where `H₂ = S₂/(1 + S₂)` is the maximal reliability
+  (Hancock and Mueller's coefficient H) of cluster 2. A weakly measured third cluster
+  (`H₂ → 0`) gives the sign of `φ₀₁`; a perfectly measured one (`H₂ → 1`) gives the sign of the
+  factors' partial correlation `φ₀₁ − φ₀₂φ₁₂`.
+* `example_negative_bridge`, `example_cov_pos` — factor correlations `.2, .7, .7`, one item per
+  factor with `λ = θ = 1`: every covariance is positive, yet the partial correlation between the
+  items of factors 0 and 1 is negative.
+
+The standard advice is that negative partial correlations should not occur under a common-cause
+model with positive loadings (Holland and Rosenbaum 1986, as cited in Epskamp and Fried's 2018
+tutorial on regularized partial correlation networks). That holds for one factor. With several
+positively correlated factors, a negative edge between two clusters is exactly the signature of
+the condition above, and it says nothing about the items in those two clusters.
 
 ### Caveats
 
