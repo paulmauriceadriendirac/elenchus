@@ -160,6 +160,41 @@ theorem bridge_sign_invariant {ι ι' β : Type*} [Fintype ι] [DecidableEq ι] 
   rw [e1, e2]
   exact ⟨(sign_aux P1).1.trans (sign_aux P2).1.symm, (sign_aux P1).2.trans (sign_aux P2).2.symm⟩
 
+/-- The block signal sums with clusters `b` and `c` removed. -/
+noncomputable def reducedSb {ι β : Type*} [Fintype ι] [DecidableEq ι] [Fintype β] [DecidableEq β]
+    (F : SSModel ι β) (b c : β) : β → ℝ :=
+  Function.update (Function.update F.Sb b 0) c 0
+
+/-- **Theorem (the sign of a bridge, for any number of factors).** Every edge between clusters `b`
+and `c` has the sign of the `(b, c)` entry of `(Φ⁻¹ + D')⁻¹`, where `D'` keeps the signal sums
+of all *other* clusters and sets those of `b` and `c` to zero. That entry is the covariance of
+factors `b` and `c` given the items of the other clusters. -/
+theorem bridge_sign_reduced {ι β : Type*} [Fintype ι] [DecidableEq ι] [Fintype β]
+    [DecidableEq β] (F : SSModel ι β) {b c : β} {i j : ι} (hij : i ≠ j) (hi : F.blk i = b)
+    (hj : F.blk j = c) :
+    (F.pcor i j < 0 ↔ Ncpl F.Phi (F.reducedSb b c) b c < 0) ∧
+    (0 < F.pcor i j ↔ 0 < Ncpl F.Phi (F.reducedSb b c) b c) := by
+  have hred0 : ∀ k, 0 ≤ F.reducedSb b c k := by
+    intro k
+    unfold reducedSb
+    by_cases hkc : k = c
+    · rw [hkc, Function.update_self]
+    · rw [Function.update_of_ne hkc]
+      by_cases hkb : k = b
+      · rw [hkb, Function.update_self]
+      · rw [Function.update_of_ne hkb]; exact F.Sb_nonneg k
+  have hagree : ∀ k, k ≠ b → k ≠ c → F.reducedSb b c k = F.Sb k := by
+    intro k hkb hkc
+    unfold reducedSb
+    rw [Function.update_of_ne hkc, Function.update_of_ne hkb]
+  obtain ⟨κ, hκ, e⟩ := Ncpl_two F.Phi_pd hred0 F.Sb_nonneg hagree
+  have hN : F.N = Ncpl F.Phi F.Sb := rfl
+  have e1 : F.pcor i j = Ncpl F.Phi (F.reducedSb b c) b c * (κ * (F.w i * F.w j)) := by
+    rw [F.pcor_eq hij, hi, hj, hN, e]; ring
+  have hP : 0 < κ * (F.w i * F.w j) := mul_pos hκ (mul_pos (F.w_pos i) (F.w_pos j))
+  rw [e1]
+  exact sign_aux hP
+
 section Three
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -283,6 +318,7 @@ end SSModel
 end FactorNetworks
 
 #print axioms FactorNetworks.SSModel.bridge_sign_invariant
+#print axioms FactorNetworks.SSModel.bridge_sign_reduced
 #print axioms FactorNetworks.SSModel.N01_formula
 #print axioms FactorNetworks.SSModel.bridge01_sign
 #print axioms FactorNetworks.SSModel.bridge01_neg_iff

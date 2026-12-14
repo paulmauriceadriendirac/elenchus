@@ -163,6 +163,10 @@ of a single number `N(b, c)`.
   *other* clusters give every `b`–`c` edge the same sign, whatever the number of items, loadings
   and unique variances in `b` and `c`. (Proof: a resolvent identity, `Ncpl_row`, shows that
   changing one cluster rescales its row of `N` by a positive factor.)
+* `bridge_sign_reduced` — for any number of factors: every edge between clusters `b` and `c`
+  has the sign of the `(b, c)` entry of `(Φ⁻¹ + D')⁻¹`, where `D'` keeps the signal sums of the
+  other clusters and sets those of `b` and `c` to zero. That entry is the covariance of factors
+  `b` and `c` given the items of all other clusters.
 * `N01_formula`, `bridge01_sign` — three factors:
   `N₀₁ · det(ΦD + 1) = φ₀₁(1 + S₂φ₂₂) − S₂φ₀₂φ₁₂` with `det(ΦD + 1) > 0`.
 * `bridge01_neg_iff` — with standardized factors, the edges between clusters 0 and 1 are
