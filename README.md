@@ -28,6 +28,7 @@ part a type checker cannot vet: read them before trusting a statement.
 | `Clustering.lean` | One-factor networks: Onnela clustering ranks items by communality; Zhang clustering ranks them in reverse | New as far as found |
 | `NetworkLoadings.lean` | Network loadings (EGAnet's default) average below `1/√n` in any community with nonnegative edges; exact value for parallel items | Inequality elementary; consequences new as far as found |
 | `LocalDependence.lean` | One factor with correlated residuals: exact edge signs; one correlated residual can flip every edge of an item | New as far as found |
+| `EGAUnequal.lean` | EGA boundary for two factors of unequal size and item quality; more items never hurt, balanced splits are best | Graph half follows from the standard merge criterion; factor-model results new as far as found |
 
 ### 1. Conway's Soldiers (`ConwaySoldiers.lean`)
 
@@ -256,6 +257,40 @@ All loadings and all item correlations are positive here. A single local depende
 weak and a strong indicator, which is common in practice and often left unmodeled, turns the weak
 item's edges negative. The numerical check (`scripts/check_doublet.py`) found no exceptions to the
 sign rule in about 100,000 edges.
+
+### 11. EGA with factors of unequal size (`EGAUnequal.lean`)
+
+Two factors with `n₁` and `n₂` items. All items of factor `k` are parallel (loading `lₖ`, unique
+variance `θₖ`), and the signal sums are `Sₖ = nₖ lₖ²/θₖ`. The factor correlation is any `φ` with
+`|φ| < 1`, of either sign.
+
+* `uneq_identity`, `uneq_recover`, `uneq_fail` (any two-block graph): with within weights `a₁`,
+  `a₂` and between weight `b`, the planted partition is the unique modularity maximizer iff
+  `n₁n₂b² < (n₁ − 1)(n₂ − 1)a₁a₂`. If the inequality is reversed, a single community scores
+  strictly higher. This is the geometric-mean version of `nb < (n − 1)a`. It follows from the
+  standard criterion for when merging two communities raises modularity (Fortunato and
+  Barthélemy, *PNAS* 2007), plus the fact that the within-block condition is implied here.
+* `egaU_recover`, `egaU_fail`: the population partial-correlation network has exactly this form,
+  and modularity recovers the two factors iff
+
+  `n₁n₂φ² < (n₁ − 1)(n₂ − 1)(1 + S₁(1 − φ²))(1 + S₂(1 − φ²))`.
+
+  With `n₁ = n₂` and `φ ≥ 0` this reduces to the condition in `EGAModularity`. The node factors
+  cancel: the between/within ratio `b²/(a₁a₂)` depends only on `Φ⁻¹ + D`.
+* `more_items_help`: adding items to either factor never breaks recovery. A small factor is
+  easier to recover when the *other* factor is long.
+* `balanced_best`: for a fixed number of equally good items, moving an item from the larger
+  factor to the smaller one never breaks recovery. The proof rests on a polynomial identity
+  whose cofactor has only positive coefficients.
+
+Critical factor correlations (loadings .5 throughout):
+
+| sizes | 3 + 3 | 3 + 6 | 3 + 12 | 6 + 6 | 4 + 8 | 3 + 9 | 2 + 10 |
+|---|---|---|---|---|---|---|---|
+| critical `φ` | .85 | .92 | .95 | .96 | .95 | .94 | .90 |
+
+`scripts/check_ega_unequal.py` compares the criterion with exhaustive modularity maximization over
+every partition in 400 random models (sizes 1–5, either sign of `φ`): no mismatches.
 
 ### Caveats
 
