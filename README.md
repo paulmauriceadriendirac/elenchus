@@ -32,6 +32,7 @@ part a type checker cannot vet: read them before trusting a statement.
 | `EGAUnequal.lean` | EGA boundary for two factors of unequal size and item quality; more items never hurt, balanced splits are best | Graph half follows from the standard merge criterion; factor-model results new as far as found |
 | `EGAManyFactors.lean` | Exact EGA boundary for any number of factors of any sizes: only merges of two factors have to be checked; with 3 or more factors, a long enough scale merges two others | Mechanism is the known resolution limit; exact criterion and factor-model results new as far as found |
 | `EGALongScale.lean` | The same failure for any positive-definite factor correlations; the only exception is a long factor that screens off the other two | New as far as found |
+| `EGAAnyItems.lean` | Long scales merge other scales: arbitrary loadings and unique variances | New as far as found |
 
 ### 1. Conway's Soldiers (`ConwaySoldiers.lean`)
 
@@ -348,12 +349,11 @@ every partition in 400 random models (sizes 1–5, either sign of `φ`): no mism
 any number of factors with parallel items within factors: any sizes, any item quality per factor,
 any positive-definite factor correlations. Here `κ_bc = |N_bc| w_b w_c` with `N = (Φ⁻¹ + D)⁻¹`.
 
-### 13. Long scales merge other scales (`EGAManyFactors.lean`, `EGALongScale.lean`)
+### 13. Long scales merge other scales (`EGAManyFactors.lean`, `EGALongScale.lean`, `EGAAnyItems.lean`)
 
-Three or more correlated factors, parallel items within factors. Fix every scale except one, and
-make that one longer.
+Three or more correlated factors. Fix every scale except one, and make that one longer.
 
-* `eventually_breaks` — common factor correlation `0 < φ < 1`: once one scale is long enough, merging
+* `eventually_breaks` — parallel items, common factor correlation `0 < φ < 1`: once one scale is long enough, merging
   any two **other** scales scores strictly higher than the true partition, even with infinite data.
   `long_scale_breaks` gives an explicit sufficient length.
 * `long_scale_merges` — the same for **any** positive-definite factor correlation matrix. Factors `k`
@@ -362,6 +362,11 @@ make that one longer.
 * `three_factors` — with three factors, the condition for failure is just `φ₀₁ ≠ φ₀₂ φ₁₂`
   (standardized): factors 0 and 1 have a nonzero partial correlation given the long factor 2. Item
   quality does not matter.
+* `long_scale_merges_any`, `three_factors_any` — the same two results for **arbitrary loadings and
+  unique variances**. The only requirement on the growing scale is that its items' signals `λ²/θ`
+  stay between two positive constants.
+* `merge_gain_any` — in any symmetric weighted graph, merging two blocks changes modularity (times
+  `2m`) by twice the sum of the modularity-matrix entries between them.
 
 With two factors the opposite holds: more items never hurt (`more_items_help`). Better measurement
 of one construct can cost you the distinction between two others.
@@ -388,6 +393,10 @@ Walktrap both stop returning the three factors at exactly the tabulated length, 
 two short scales merged. Sampling error and graphical-lasso regularization are not included in that
 check.
 
+`scripts/check_long_scale_any.py` tests the general theorem on random models with mixed loadings
+(.3 to .9) and random factor correlations. The two short scales were merged in 60 of 60 generic
+models by 3000 items on the long scale, and in 0 of 60 models with `φ₀₁ = φ₀₂ φ₁₂`.
+
 **Closest prior work for sections 12 and 13.**
 
 * Fortunato and Barthélemy (*PNAS* 2007) found the mechanism, the resolution limit: in a network with
@@ -409,7 +418,8 @@ check.
 
 ### Caveats
 
-* Sections 11 to 13 assume parallel items within each factor.
+* Sections 11 and 12, and the tables of critical lengths, assume parallel items within each factor.
+  `EGAAnyItems` does not.
 * All psychometric results are population results (exact partial correlations). Sampling
   error and regularization (e.g. EBICglasso) move estimated networks away from them.
 * Loadings are positive. `FactorNetworks` assumes every entry of `N` is nonzero (the generic
