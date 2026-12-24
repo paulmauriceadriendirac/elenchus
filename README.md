@@ -30,7 +30,8 @@ part a type checker cannot vet: read them before trusting a statement.
 | `NetworkLoadings.lean` | Network loadings (EGAnet's default) average below `1/√n` in any community with nonnegative edges; exact value for parallel items | Inequality elementary; consequences new as far as found |
 | `LocalDependence.lean` | One factor with correlated residuals: exact edge signs; one correlated residual can flip every edge of an item | New as far as found |
 | `EGAUnequal.lean` | EGA boundary for two factors of unequal size and item quality; more items never hurt, balanced splits are best | Graph half follows from the standard merge criterion; factor-model results new as far as found |
-| `EGAManyFactors.lean` | Exact EGA boundary for any number of factors of any sizes; with 3 or more factors, lengthening one scale eventually merges two others | Mechanism is the known resolution limit; exact criterion and factor-model results new as far as found |
+| `EGAManyFactors.lean` | Exact EGA boundary for any number of factors of any sizes: only merges of two factors have to be checked; with 3 or more factors, a long enough scale merges two others | Mechanism is the known resolution limit; exact criterion and factor-model results new as far as found |
+| `EGALongScale.lean` | The same failure for any positive-definite factor correlations; the only exception is a long factor that screens off the other two | New as far as found |
 
 ### 1. Conway's Soldiers (`ConwaySoldiers.lean`)
 
@@ -347,20 +348,27 @@ every partition in 400 random models (sizes 1–5, either sign of `φ`): no mism
 any number of factors with parallel items within factors: any sizes, any item quality per factor,
 any positive-definite factor correlations. Here `κ_bc = |N_bc| w_b w_c` with `N = (Φ⁻¹ + D)⁻¹`.
 
-**Long scales break short ones.** Take `K ≥ 3` factors with a common correlation `0 < φ < 1`.
+### 13. Long scales merge other scales (`EGAManyFactors.lean`, `EGALongScale.lean`)
 
-* `eventually_breaks` — fix everything except the length of one factor. Once that factor is long
-  enough, merging any two **other** factors scores strictly higher than the true partition, even
-  with infinite data. `long_scale_breaks` gives an explicit sufficient length.
+Three or more correlated factors, parallel items within factors. Fix every scale except one, and
+make that one longer.
 
-With two factors the opposite holds: more items never hurt (`more_items_help`). The change at three
-factors is the resolution limit of modularity (Fortunato and Barthélemy, *PNAS* 2007): a longer
-scale adds total weight, and modularity then stops resolving the others. Better measurement of one
-construct costs you the distinction between two others.
+* `eventually_breaks` — common factor correlation `0 < φ < 1`: once one scale is long enough, merging
+  any two **other** scales scores strictly higher than the true partition, even with infinite data.
+  `long_scale_breaks` gives an explicit sufficient length.
+* `long_scale_merges` — the same for **any** positive-definite factor correlation matrix. Factors `k`
+  and `c` get merged unless factor `m` screens them off, that is, unless they are uncorrelated given
+  factor `m` and the items of the remaining factors.
+* `three_factors` — with three factors, the condition for failure is just `φ₀₁ ≠ φ₀₂ φ₁₂`
+  (standardized): factors 0 and 1 have a nonzero partial correlation given the long factor 2. Item
+  quality does not matter.
+
+With two factors the opposite holds: more items never hurt (`more_items_help`). Better measurement
+of one construct can cost you the distinction between two others.
 
 The critical lengths are ordinary scale lengths. Two short scales of `n` items, one long scale, equal
-loadings; the entry is the length of the long scale at which modularity first prefers to merge the
-two short ones:
+loadings, common correlation `φ`; the entry is the length of the long scale at which modularity first
+prefers to merge the two short ones:
 
 | loading, `φ` | n = 3 | n = 4 | n = 5 | n = 6 |
 |---|---|---|---|---|
@@ -370,15 +378,38 @@ two short ones:
 | .7, .3 | 25 | 48 | 79 | 116 |
 | .7, .5 | 16 | 29 | 47 | 68 |
 
-The table is computed from the exact criterion (`scripts/check_ega_many.py`), not proved in Lean. The
-same script compares the criterion with exhaustive modularity maximization in 3,000 random block
-graphs and 1,500 random factor models: no mismatches.
+These numbers are computed from the exact criterion (`scripts/check_ega_many.py`), not proved in
+Lean. The same script compares the criterion with exhaustive modularity maximization in 3,000 random
+block graphs and 1,500 random factor models: no mismatches.
+
+The theorems are about the modularity objective. `scripts/check_ega_algorithms.py` runs the two
+algorithms EGA uses on the population networks. For n = 3, 4 and 6 in each row above, Louvain and
+Walktrap both stop returning the three factors at exactly the tabulated length, and both return the
+two short scales merged. Sampling error and graphical-lasso regularization are not included in that
+check.
+
+**Closest prior work for sections 12 and 13.**
+
+* Fortunato and Barthélemy (*PNAS* 2007) found the mechanism, the resolution limit: in a network with
+  at least three modules, modularity can prefer to merge two of them once the total weight is large.
+  Their networks are unweighted and general; there is no factor model.
+* Good, de Montjoye and Clauset (*Phys. Rev. E* 81, 2010) state the merge criterion in the form used
+  here (merge when the weight between two modules exceeds `d_i d_j / 2m`). They also show that some
+  weighted networks have **no** resolution limit, namely when the weights between modules shrink as
+  the network grows. So the failure proved here is not automatic for weighted networks. The
+  screening-off exception is the case where the edges between the two factors do shrink to zero.
+* Golino et al. (*Psychological Methods* 25, 2020), the main EGA simulation study, varied the number
+  of items per factor (3, 4, 8, 12) as one setting shared by all factors of a condition. Scales of
+  unequal length were not part of the design.
+* **Not read:** Brusco, Steinley and Watts, "On maximization of the modularity index in network
+  psychometrics" (*Behav. Res. Methods* 55, 2023), and Christensen, Garrido, Guerra-Peña and Golino,
+  "Comparing community detection algorithms in psychometric networks" (*Behav. Res. Methods* 56,
+  2024). The publisher's site was down when this was written. Judging by the titles, these are the
+  likeliest places for an overlapping result.
 
 ### Caveats
 
-* Sections 11 and 12 assume parallel items within each factor, and Part C of section 12 also
-  assumes one common factor correlation. Whether real batteries with unequal loadings behave the same
-  way is not proved here.
+* Sections 11 to 13 assume parallel items within each factor.
 * All psychometric results are population results (exact partial correlations). Sampling
   error and regularization (e.g. EBICglasso) move estimated networks away from them.
 * Loadings are positive. `FactorNetworks` assumes every entry of `N` is nonzero (the generic

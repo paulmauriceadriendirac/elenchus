@@ -1,5 +1,5 @@
 name = "lean_theorems"
-defaultTargets = ["ConwaySoldiers", "NetworkCentrality", "FactorNetworks", "EGAModularity", "EGAMultiFactor", "Bifactor", "ConwayStripMin", "NegativeBridges", "Clustering", "ConwayMinArmies", "NetworkLoadings", "LocalDependence", "EGAUnequal", "ConwayLevel4", "EGAManyFactors"]
+defaultTargets = ["ConwaySoldiers", "NetworkCentrality", "FactorNetworks", "EGAModularity", "EGAMultiFactor", "Bifactor", "ConwayStripMin", "NegativeBridges", "Clustering", "ConwayMinArmies", "NetworkLoadings", "LocalDependence", "EGAUnequal", "ConwayLevel4", "EGAManyFactors", "EGALongScale"]
 
 [[require]]
 name = "mathlib"
@@ -50,3 +50,6 @@ name = "ConwayLevel4"
 
 [[lean_lib]]
 name = "EGAManyFactors"
+
+[[lean_lib]]
+name = "EGALongScale"
