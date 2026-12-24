@@ -1,13 +1,11 @@
 """Independent check that 19 soldiers cannot reach level 4 on the unbounded board.
 
 A 19-soldier army that reaches the target must be one of the 84 zero-slack configurations and
-must play only jumps that strictly reduce the distance to the target (see pagoda_lp_tight.py).
+must play only jumps that strictly reduce the distance to the target (see pagoda_family.py).
 This enumerates every such play, by memoized depth-first search over positions.
 
-Result: none of the 84 armies reaches the target.  Together with the 20-soldier play this gives
-the minimum of 20, matching Bell, Hirschberg and Guerrero-Garcia (2007).  The search is not
-formalized in Lean: it visits about 210,000 positions, and the repository does not use
-`native_decide`.
+Result: none of the 84 armies reaches the target (about 210,000 positions).  It is an independent
+check of `twenty_needed` in ConwayLevel4.lean, which proves the same bound without a search.
 """
 import itertools
 import sys
