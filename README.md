@@ -353,8 +353,9 @@ any positive-definite factor correlations. Here `κ_bc = |N_bc| w_b w_c` with `N
 
 Three or more correlated factors. Fix every scale except one, and make that one longer.
 
-* `eventually_breaks` — parallel items, common factor correlation `0 < φ < 1`: once one scale is long enough, merging
-  any two **other** scales scores strictly higher than the true partition, even with infinite data.
+* `eventually_breaks` — parallel items, common factor correlation `0 < φ < 1`: once one scale is long
+  enough, merging any two **other** scales scores strictly higher than the true partition, even with
+  infinite data.
   `long_scale_breaks` gives an explicit sufficient length.
 * `long_scale_merges` — the same for **any** positive-definite factor correlation matrix. Factors `k`
   and `c` get merged unless factor `m` screens them off, that is, unless they are uncorrelated given
@@ -390,8 +391,24 @@ block graphs and 1,500 random factor models: no mismatches.
 The theorems are about the modularity objective. `scripts/check_ega_algorithms.py` runs the two
 algorithms EGA uses on the population networks. For n = 3, 4 and 6 in each row above, Louvain and
 Walktrap both stop returning the three factors at exactly the tabulated length, and both return the
-two short scales merged. Sampling error and graphical-lasso regularization are not included in that
-check.
+two short scales merged.
+
+**Finite samples.** `scripts/check_ega_finite_sample.py` simulates the usual EGA pipeline: graphical
+lasso with EBIC selection, then Walktrap or Louvain (4 + 4 + x items, `φ = .5`, 40 replications per
+cell). Share of replications that return the true factors / exactly the merged short scales:
+
+| loading (critical x) | N | x | Walktrap | Louvain |
+|---|---|---|---|---|
+| .6 (20) | 5000 | 12 | 1.00 / 0.00 | 1.00 / 0.00 |
+| .6 (20) | 5000 | 24 | 0.03 / 0.97 | 0.03 / 0.97 |
+| .6 (20) | 500 | 24 | 0.50 / 0.47 | 0.05 / 0.07 |
+| .7 (29) | 5000 | 33 | 0.03 / 0.97 | 0.03 / 0.97 |
+| .7 (29) | 500 | 33 | 0.35 / 0.65 | 0.00 / 0.00 |
+
+So regularization does not prevent the merge. In small samples Louvain also fails, but mostly in
+other ways than this merge. Without regularization the merge sets in later than the population length
+(at loading .7 and N = 5000, both algorithms still recover the factors at x = 33). This is a small
+simulation of one design, not a systematic study.
 
 `scripts/check_long_scale_any.py` tests the general theorem on random models with mixed loadings
 (.3 to .9) and random factor correlations. The two short scales were merged in 60 of 60 generic
@@ -407,7 +424,8 @@ models by 3000 items on the long scale, and in 0 of 60 models with `φ₀₁ = �
   weighted networks have **no** resolution limit, namely when the weights between modules shrink as
   the network grows. So the failure proved here is not automatic for weighted networks. The
   screening-off exception is the case where the edges between the two factors do shrink to zero.
-* Golino et al. (*Psychological Methods* 25, 2020), the main EGA simulation study, varied the number
+* Golino et al. (*Psychological Methods* 25, 2020,
+  [doi:10.1037/met0000255](https://doi.org/10.1037/met0000255)), the main EGA simulation study, varied the number
   of items per factor (3, 4, 8, 12) as one setting shared by all factors of a condition. Scales of
   unequal length were not part of the design.
 * **Not read:** Brusco, Steinley and Watts, "On maximization of the modularity index in network
